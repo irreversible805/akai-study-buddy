@@ -190,8 +190,9 @@ function tickBuddy(buddy, now, config, random = Math.random) {
       const energyRate = st.tired ? 6 : 4.2;
       const sat = (Number(buddy.satiety) || 0) - satietyRate * hours;
       const eng = (Number(buddy.energy) || 0) - energyRate * hours;
-      buddy.satiety = clamp(Math.round(sat * 10) / 10, 0, 100);
-      buddy.energy = clamp(Math.round(eng * 10) / 10, 15, 100);
+      // 不在这里取整：每 0.5 秒一次的 tick 增量只有 ~0.001，四舍五入到 0.1 会把衰减全部吃掉；显示时再取整
+      buddy.satiety = clamp(sat, 0, 100);
+      buddy.energy = clamp(eng, 15, 100);
     }
   }
   buddy.decayAt = now;

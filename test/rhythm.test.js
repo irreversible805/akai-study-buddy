@@ -214,6 +214,24 @@ test('rhythm: satiety and energy decay while awake, energy recovers while asleep
   assert.equal(b3.energy, 70);
 });
 
+test('rhythm: decay accumulates under 500ms ticks (no rounding stall)', () => {
+  const start = at(26, 9, 0);
+  const buddy = freshBuddy(start);
+  buddy.satiety = 82;
+  buddy.energy = 90;
+  buddy.decayAt = start;
+  let now = start;
+  for (let i = 0; i < 2 * 3600 * 2; i += 1) {
+    now += 500;
+    tickBuddy(buddy, now, FIXED, () => 0.5);
+  }
+  assert.ok(Math.abs(buddy.satiety - 56) <= 0.2, `satiety after 2h of 500ms ticks ~56, got ${buddy.satiety}`);
+  assert.ok(Math.abs(buddy.energy - 81.6) <= 0.1, `energy after 2h of 500ms ticks ~81.6, got ${buddy.energy}`);
+  const st = buddyStatus(now, FIXED, buddy, () => 0.5);
+  assert.equal(st.satiety, 56);
+  assert.equal(st.energy, 82);
+});
+
 test('rhythm: food effects update satiety, energy and meal timing by kind', () => {
   const now = at(26, 12, 0);
   const buddy = freshBuddy(now);

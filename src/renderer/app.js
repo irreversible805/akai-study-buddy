@@ -752,12 +752,13 @@
     return '偏低';
   }
 
-  function meterRow(label, value) {
+  function meterRow(label, value, key) {
     const pct = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
-    const fill = el('i', { class: 'meter-fill' });
+    const fill = el('i', { class: 'meter-fill', attrs: key ? { 'data-meter-fill': key } : null });
     fill.style.width = `${pct}%`;
+    const valAttrs = key ? { 'data-meter-val': key } : null;
     return el('div', { class: 'meter-row' },
-      el('div', { class: 'meter-head' }, el('span', { text: label }), el('span', { class: 'meter-val', text: `${pct} · ${meterLabel(pct)}` })),
+      el('div', { class: 'meter-head' }, el('span', { text: label }), el('span', { class: 'meter-val', attrs: valAttrs, text: `${pct} · ${meterLabel(pct)}` })),
       el('div', { class: 'meter' }, fill)
     );
   }
@@ -780,8 +781,8 @@
     const block = feedBlockText(rhythm);
     sheetBody.append(
       el('div', { class: 'rhythm-card' },
-        el('div', { class: 'rhythm-meters' }, meterRow('饱食度', rhythm.satiety), meterRow('精力值', rhythm.energy)),
-        el('div', { class: 'rhythm-status', text: rhythm.statusText || '' })
+        el('div', { class: 'rhythm-meters' }, meterRow('饱食度', rhythm.satiety, 'satiety'), meterRow('精力值', rhythm.energy, 'energy')),
+        el('div', { class: 'rhythm-status', attrs: { id: 'feed-status' }, text: rhythm.statusText || '' })
       ),
       el('div', { class: 'notice', attrs: { id: 'feed-notice', hidden: !block }, text: block })
     );
@@ -820,8 +821,31 @@
   function showFeedNotice(text) {
     const node = $('feed-notice');
     if (!node) return;
+    node.dataset.sticky = '1';
     node.textContent = text;
     node.hidden = false;
+  }
+
+  function updateFeedLive(next) {
+    const rhythm = (next && next.rhythm) || {};
+    for (const key of ['satiety', 'energy']) {
+      const fill = sheetBody.querySelector(`[data-meter-fill="${key}"]`);
+      const valNode = sheetBody.querySelector(`[data-meter-val="${key}"]`);
+      if (!fill || !valNode) continue;
+      const pct = Math.max(0, Math.min(100, Math.round(Number(rhythm[key]) || 0)));
+      fill.style.width = `${pct}%`;
+      valNode.textContent = `${pct} · ${meterLabel(pct)}`;
+    }
+    const statusNode = $('feed-status');
+    if (statusNode) statusNode.textContent = rhythm.statusText || '';
+    const block = feedBlockText(rhythm);
+    const chips = sheetBody.querySelectorAll('.food-chip');
+    for (const chip of chips) chip.disabled = Boolean(block);
+    const notice = $('feed-notice');
+    if (notice && notice.dataset.sticky !== '1') {
+      notice.hidden = !block;
+      notice.textContent = block;
+    }
   }
 
   async function selectFood(itemId) {
@@ -1351,6 +1375,7 @@
       statusNode.textContent = monitorStatusText(next);
     }
     if (sheetOpen && currentPanel === 'settings') updatePhoneBox();
+    if (sheetOpen && currentPanel === 'feed') updateFeedLive(next);
   }
 
   // ---------- Drag to move ----------
