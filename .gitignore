@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# 打包产物（用 npm run package 生成）
+release/
+dist/
+
+# 手机端构建产物与签名密钥（首次构建时自动生成）
+phone-app/build/
+phone-app/xiaoq-phone.keystore
+
+# 原始与中间素材（体积大，可用 AI 工具重新生成，入库的只有处理后的成品）
+assets/raw/
+vibe_images/
+vibe_videos/
+test/previews/
+test/shots/
+shots/
+
+# 系统与日志杂项
+*.log
+Thumbs.db
+Desktop.ini
+.DS_Store

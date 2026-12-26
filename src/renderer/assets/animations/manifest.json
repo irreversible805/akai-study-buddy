@@ -1,0 +1,164 @@
+{
+  "clips": [
+    "idle",
+    "cheer",
+    "rest",
+    "read",
+    "think",
+    "meditate",
+    "wipe",
+    "walk",
+    "walkAway",
+    "tell",
+    "deskRead",
+    "eyeMassage",
+    "stretch",
+    "wash",
+    "drink",
+    "eatBowl",
+    "sleep",
+    "drinkWater",
+    "drinkTea",
+    "drinkCocoa",
+    "eatWonton",
+    "eatPorridge",
+    "eatRice",
+    "eatBaozi",
+    "eatSandwich",
+    "eatOnigiri",
+    "eatRoujiamo",
+    "eatOsmanthus",
+    "eatTanghulu",
+    "eatWalnut",
+    "eatOrange"
+  ],
+  "fps": 15,
+  "width": 360,
+  "height": 700,
+  "dims": {
+    "idle": {
+      "width": 360,
+      "height": 700
+    },
+    "cheer": {
+      "width": 360,
+      "height": 700
+    },
+    "rest": {
+      "width": 360,
+      "height": 700
+    },
+    "read": {
+      "width": 360,
+      "height": 700
+    },
+    "think": {
+      "width": 360,
+      "height": 700
+    },
+    "meditate": {
+      "width": 560,
+      "height": 554
+    },
+    "wipe": {
+      "width": 360,
+      "height": 700
+    },
+    "walk": {
+      "width": 360,
+      "height": 700
+    },
+    "walkAway": {
+      "width": 360,
+      "height": 700
+    },
+    "tell": {
+      "width": 360,
+      "height": 700
+    },
+    "deskRead": {
+      "width": 560,
+      "height": 530
+    },
+    "eyeMassage": {
+      "width": 560,
+      "height": 530
+    },
+    "stretch": {
+      "width": 392,
+      "height": 700
+    },
+    "wash": {
+      "width": 388,
+      "height": 700
+    },
+    "drink": {
+      "width": 560,
+      "height": 530
+    },
+    "eatBowl": {
+      "width": 560,
+      "height": 530
+    },
+    "sleep": {
+      "width": 560,
+      "height": 306
+    },
+    "drinkWater": {
+      "width": 560,
+      "height": 530
+    },
+    "drinkTea": {
+      "width": 560,
+      "height": 530
+    },
+    "drinkCocoa": {
+      "width": 560,
+      "height": 530
+    },
+    "eatWonton": {
+      "width": 560,
+      "height": 530
+    },
+    "eatPorridge": {
+      "width": 560,
+      "height": 530
+    },
+    "eatRice": {
+      "width": 560,
+      "height": 530
+    },
+    "eatBaozi": {
+      "width": 560,
+      "height": 530
+    },
+    "eatSandwich": {
+      "width": 560,
+      "height": 530
+    },
+    "eatOnigiri": {
+      "width": 560,
+      "height": 530
+    },
+    "eatRoujiamo": {
+      "width": 560,
+      "height": 530
+    },
+    "eatOsmanthus": {
+      "width": 560,
+      "height": 530
+    },
+    "eatTanghulu": {
+      "width": 560,
+      "height": 530
+    },
+    "eatWalnut": {
+      "width": 560,
+      "height": 530
+    },
+    "eatOrange": {
+      "width": 560,
+      "height": 530
+    }
+  }
+}
