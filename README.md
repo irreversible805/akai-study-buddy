@@ -26,9 +26,18 @@
 
 完整的操作说明见 [使用说明.txt](使用说明.txt)。
 
-## 运行与构建（桌面端）
+## 直接下载使用（推荐）
 
-需要 Node.js 18+ 与 Windows 10/11 x64。
+不用装 Node.js，也不用 `npm install`：
+
+1. 打开 [Releases](https://github.com/irreversible805/akai-study-buddy/releases/latest)，下载 `akai-study-buddy-v1.0.0-win-x64.zip`。
+2. 解压到任意位置（建议不要放在 `C:\Program Files` 等需要管理员权限的目录）。
+3. 双击 `QoderBuddy.exe` 即可运行。程序未做代码签名，首次运行若弹出 Windows SmartScreen 提示，点「更多信息 → 仍要运行」。
+4. 想用手机监督的话，安装包就在解压目录里（`阿楷专注.apk`），拷到手机安装即可。
+
+## 从源码运行与构建（桌面端）
+
+普通使用请直接下载 Release；仅开发或自行构建时需要 Node.js 18+ 与 Windows 10/11 x64。
 
 ```bash
 npm install
