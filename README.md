@@ -1,10 +1,13 @@
 # 阿楷 · 学习搭子（akai-study-buddy）
 
+[![MIT License](https://img.shields.io/badge/license-MIT-5c8a5c.svg)](LICENSE) ![platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-4a7fb5.svg) ![Electron](https://img.shields.io/badge/Electron-45-47848F.svg?logo=electron&logoColor=white) ![tests](https://img.shields.io/badge/tests-89%20passing-5c8a5c.svg) [![Release](https://img.shields.io/github/v/release/irreversible805/akai-study-buddy?color=b0894f)](https://github.com/irreversible805/akai-study-buddy/releases/latest)
+
 一个住在 Windows 桌面上的动漫风格学习搭子：陪你专注计时、监督摸鱼、按作息过日子、讲人物励志故事，还能让手机在专注时段监督你息屏。
 
 - 桌面端：Electron（Windows 10/11 x64），免安装，一个 exe 直接运行
 - 手机端：「阿楷专注」Android 应用（可选），局域网直连电脑，专注时手机解锁亮屏超过设定秒数就自动息屏
 - 运行时零联网：所有台词、故事与动画都随程序附带；没有任何账号、遥测或外部服务器
+- 想给它换装？姊妹项目 [阿楷 · 衣橱（akai-wardrobe）](https://github.com/irreversible805/akai-wardrobe)：同一位阿楷的换装版，一周七套素雅穿搭与骨骼剪纸动画
 
 | 待机 | 专注读书 |
 | --- | --- |
@@ -42,7 +45,7 @@
 ```bash
 npm install
 npm start          # 开发运行（electron .）
-npm test           # 单元测试（node --test，88 个）
+npm test           # 单元测试（node --test，89 个）
 npm run package    # 打包免安装版 → release/QoderBuddy-win32-x64/QoderBuddy.exe
 ```
 
