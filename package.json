@@ -18,6 +18,7 @@
     "build:assets": "node scripts/process-assets.js",
     "build:anim": "node scripts/process-videos.js",
     "build:phone": "node scripts/build-phone-app.js",
+    "readme-images": "node scripts/build-readme-images.js",
     "package": "node scripts/package.js"
   },
   "devDependencies": {
