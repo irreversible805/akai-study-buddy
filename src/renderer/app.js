@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  if (/[?&]demo=1/.test(window.location.search)) document.documentElement.classList.add('demo');
   const api = window.buddy;
   const $ = (id) => document.getElementById(id);
 

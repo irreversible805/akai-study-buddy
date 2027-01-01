@@ -73,13 +73,18 @@ function argValue(name) {
 }
 
 const demoArg = argValue('demo');
-const isDemo = Boolean(demoArg) || process.argv.includes('--demo');
+const rawArgs = process.argv.slice(1);
+const shotIdx = rawArgs.indexOf('--shot');
+const shotDir = shotIdx >= 0
+  ? path.resolve(rawArgs[shotIdx + 1] && !rawArgs[shotIdx + 1].startsWith('--') ? rawArgs[shotIdx + 1] : path.join(__dirname, '..', 'shots'))
+  : null;
+const isDemo = Boolean(demoArg) || process.argv.includes('--demo') || Boolean(shotDir);
 const demoName = demoArg && demoArg !== '1' ? demoArg : (isDemo ? 'idle' : null);
 const exitAfterMs = Number(argValue('exit-after') || 0);
 
 if (isDemo) {
   // Keep visual test runs away from the real profile so demo focus time never pollutes stats.
-  const demoDir = path.join(os.tmpdir(), 'qoder-buddy-demo');
+  const demoDir = path.join(os.tmpdir(), shotDir ? 'akai-study-buddy-shot' : 'qoder-buddy-demo');
   try { fs.rmSync(demoDir, { recursive: true, force: true }); } catch { /* ignore */ }
   fs.mkdirSync(demoDir, { recursive: true });
   app.setPath('userData', demoDir);
@@ -159,6 +164,11 @@ const preloadPath = path.join(__dirname, 'preload.js');
 const rendererDir = path.join(__dirname, 'renderer');
 const iconPath = path.join(rendererDir, 'assets', 'icon.png');
 const trayIconPath = path.join(rendererDir, 'assets', 'tray.png');
+
+function loadPageWithDemo(win, page) {
+  if (shotDir) win.loadFile(path.join(rendererDir, page), { query: { demo: '1' } });
+  else win.loadFile(path.join(rendererDir, page));
+}
 
 function loadAnimationsManifest() {
   try {
@@ -1253,13 +1263,13 @@ function createMainWindow() {
   mainWindow.setIgnoreMouseEvents(true, { forward: true });
   ignoreMouse = true;
 
-  mainWindow.loadFile(path.join(rendererDir, 'index.html'));
+  loadPageWithDemo(mainWindow, 'index.html');
 
   mainWindow.once('ready-to-show', () => {
     if (!mainWindow || mainWindow.isDestroyed()) return;
     mainWindow.show();
     mainWindow.setAlwaysOnTop(true, 'screen-saver');
-    if (isDemo && !demoStarted) {
+    if (isDemo && !demoStarted && !shotDir) {
       demoStarted = true;
       setTimeout(runDemo, 700);
     }
@@ -2536,11 +2546,11 @@ function demoHoldBubble(mood = 'idle', text = '') {
   flashBubble(mood, text || line('idleAmbient', vars(), { random: () => 0 }), 60000);
 }
 
-function runDemo() {
+function runDemo(forcedName) {
   if (!isDemo || !engine) return;
   const now = Date.now();
   const task = '精读 E1 论文 Method 部分';
-  const name = demoName || 'idle';
+  const name = forcedName || demoName || 'idle';
   engine = new FocusEngine({});
   guard.reset();
   bioToken += 1;
@@ -2805,6 +2815,70 @@ function runDemo() {
   broadcastState(true);
 }
 
+// ---- 截图验证（--shot <dir>） ----
+
+async function runShots() {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  fs.mkdirSync(shotDir, { recursive: true });
+  if (mainWindow.webContents.isLoading()) {
+    await new Promise((resolve) => mainWindow.webContents.once('did-finish-load', resolve));
+  }
+  await wait(900);
+  const snapMain = async (file) => {
+    const image = await mainWindow.webContents.capturePage();
+    fs.writeFileSync(path.join(shotDir, file), image.toPNG());
+  };
+  const closeSheet = async () => {
+    await mainWindow.webContents
+      .executeJavaScript("(() => { const b = document.getElementById('sheet-close'); if (b) b.click(); return true; })()")
+      .catch(() => {});
+    await wait(450);
+  };
+
+  for (const [scenario, file, ms] of [
+    ['dock', 'pet-dock.png', 1700],
+    ['desk', 'pet-focus.png', 900],
+    ['eyemassage', 'pet-eyemassage.png', 1300],
+    ['feed:noodles', 'pet-eat.png', 1600],
+    ['warn', 'pet-warn.png', 800],
+    ['sleep', 'pet-sleep.png', 700],
+    ['stretch', 'pet-stretch.png', 800],
+    ['bio', 'pet-bio.png', 1000],
+    ['far', 'pet-far.png', 800],
+  ]) {
+    runDemo(scenario);
+    await wait(ms);
+    await snapMain(file);
+  }
+
+  for (const [scenario, file, ms] of [
+    ['setup', 'sheet-setup.png', 700],
+    ['stats', 'sheet-stats.png', 800],
+    ['feed', 'sheet-feed.png', 700],
+    ['settings', 'sheet-settings.png', 700],
+    ['settingsrhythm', 'sheet-settings-rhythm.png', 700],
+    ['phonesheet', 'sheet-settings-phone.png', 700],
+  ]) {
+    runDemo(scenario);
+    await wait(ms);
+    await snapMain(file);
+    await closeSheet();
+  }
+
+  runDemo('shield');
+  await wait(2400);
+  const shieldWin = shieldWindows[0];
+  if (shieldWin && !shieldWin.isDestroyed() && !shieldWin.webContents.isDestroyed()) {
+    fs.writeFileSync(path.join(shotDir, 'shield.png'), (await shieldWin.webContents.capturePage()).toPNG());
+  }
+  closeShieldWindows();
+  shieldOpen = false;
+  shieldInfo = null;
+  runDemo('idle');
+  await wait(400);
+  console.log('shots written to', shotDir);
+}
+
 function quitApp() {
   if (appQuitting) return;
   appQuitting = true;
@@ -2862,6 +2936,13 @@ function main() {
     setInterval(onTick, TICK_MS);
     if (exitAfterMs > 0) {
       demoExitTimer = setTimeout(() => quitApp(), exitAfterMs);
+    }
+    if (shotDir) {
+      setTimeout(() => {
+        runShots()
+          .catch((error) => { console.error(error); process.exitCode = 1; })
+          .finally(() => quitApp());
+      }, 800);
     }
   });
 }

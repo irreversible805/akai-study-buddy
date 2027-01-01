@@ -17,6 +17,9 @@
 
 * { box-sizing: border-box; }
 
+/* 截图模式（?demo=1）在透明窗口里铺一层底色，方便看清立绘与 UI */
+html.demo body { background: linear-gradient(155deg, #dbe3ec 0%, #e9ece6 48%, #f1e7d6 100%); }
+
 html, body {
   margin: 0;
   padding: 0;
